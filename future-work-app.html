@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Future Work Consultancy - Student & Admin Portal</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/recharts/dist/Recharts.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #07111F;
+      color: #D8E8F8;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060F1D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #173260;
+      border-radius: 2px;
+    }
+    input, select, textarea, button {
+      font-family: 'Outfit', sans-serif;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #root {
+      width: 100%;
+      min-height: 100vh;
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } = window.Recharts || {};
+
+    const LOGO_CIRCLE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect fill='%230D2461' width='120' height='120'/%3E%3Ctext x='50%25' y='50%25' font-size='60' font-weight='bold' fill='%2329ABE2' text-anchor='middle' dy='.3em'%3EFW%3C/text%3E%3C/svg%3E";
+    const LOGO_HORIZ = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Ctext x='10' y='45' font-size='40' font-weight='bold' fill='%230D2461'%3EFWC%3C/text%3E%3C/svg%3E";
+
+    const BRAND = { navy: "#0D2461", blue: "#29ABE2" };
+    const T = { bg: "#07111F", surface: "#0C1B30", card: "#0F2240", border: "#173260", accent: "#29ABE2", gold: "#F59E0B", danger: "#EF4444", success: "#22C55E", purple: "#7C6FE0", text: "#D8E8F8", muted: "#5E88B0", sidebar: "#060F1D" };
+
+    const ACAD_COLORS = {
+      "Hospitality": { bg: "#F59E0B", light: "#FEF3C7", text: "#92400E" },
+      "Beauty & Wellness": { bg: "#EC4899", light: "#FCE7F3", text: "#831843" },
+      "Business & Digital": { bg: "#29ABE2", light: "#E0F2FE", text: "#0C4A6E" },
+    };
+    const acadColor = (a) => (ACAD_COLORS[a] || ACAD_COLORS["Hospitality"]).bg;
+
+    const INITIAL_COURSES = [
+      { id: "H001", name: "Waitering", academy: "Hospitality", instructor: "Ms. Sarah Mokoena", duration: "1-2 weeks", fee: 2500, startDate: "2026-06-02", endDate: "2026-06-13", enrolled: 14, capacity: 20, progress: 65, desc: "Table service, guest care, order flow and professional presentation." },
+      { id: "H002", name: "Barista Training", academy: "Hospitality", instructor: "Mr. James Dlamini", duration: "1-2 weeks", fee: 2800, startDate: "2026-06-09", endDate: "2026-06-20", enrolled: 12, capacity: 15, progress: 40, desc: "Coffee preparation, milk texturing, latte art and café service standards." },
+      { id: "B001", name: "Nail Technician", academy: "Beauty & Wellness", instructor: "Ms. Lerato Sithole", duration: "1-2 weeks", fee: 2800, startDate: "2026-06-02", endDate: "2026-06-13", enrolled: 10, capacity: 12, progress: 80, desc: "Nail care, application basics, hygiene and client-ready finishing." },
+      { id: "D001", name: "Entrepreneurship", academy: "Business & Digital", instructor: "Mr. Lebo Motsepe", duration: "1-2 weeks", fee: 2500, startDate: "2026-06-02", endDate: "2026-06-13", enrolled: 20, capacity: 25, progress: 70, desc: "Business ideas, pricing, simple planning, customers and basic operations." },
+    ];
+
+    const INITIAL_STUDENTS = [
+      { id: "STU001", name: "Amara Okonkwo", email: "amara.o@email.com", phone: "+27 71 234 5678", courses: ["H001", "H002"], status: "active", enrollDate: "2026-06-01", initials: "AO" },
+      { id: "STU002", name: "James Mokoena", email: "james.m@email.com", phone: "+27 82 345 6789", courses: ["B001"], status: "active", enrollDate: "2026-06-01", initials: "JM" },
+      { id: "STU003", name: "Priya Naidoo", email: "priya.n@email.com", phone: "+27 73 456 7890", courses: ["D001"], status: "active", enrollDate: "2026-06-01", initials: "PN" },
+    ];
+
+    const INITIAL_PAYMENTS = [
+      { id: "PAY001", studentId: "STU001", courseId: "H001", amount: 2500, paid: 2500, balance: 0, status: "paid", method: "EFT" },
+      { id: "PAY002", studentId: "STU001", courseId: "H002", amount: 2800, paid: 1400, balance: 1400, status: "partial", method: "EFT" },
+      { id: "PAY003", studentId: "STU002", courseId: "B001", amount: 2800, paid: 0, balance: 2800, status: "outstanding", method: "" },
+      { id: "PAY004", studentId: "STU003", courseId: "D001", amount: 2500, paid: 2500, balance: 0, status: "paid", method: "EFT" },
+    ];
+
+    const USERS = {
+      "STU001": { type: "student", password: "student123", studentId: "STU001" },
+      "STU002": { type: "student", password: "student123", studentId: "STU002" },
+      "STU003": { type: "student", password: "student123", studentId: "STU003" },
+      "admin@fwc.com": { type: "admin", password: "admin123", role: "superadmin", name: "System Admin", initials: "SA" },
+      "finance@fwc.com": { type: "admin", password: "admin123", role: "finance", name: "Finance Officer", initials: "FO" },
+    };
+
+    const fmt = n => `R ${(+n).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const REV = [{ month: "Jan", r: 18500 }, { month: "Feb", r: 24200 }, { month: "Mar", r: 31800 }];
+    const ACADEMIES = ["Hospitality", "Beauty & Wellness", "Business & Digital"];
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+    function useIsMobile() {
+      const [m, setM] = useState(window.innerWidth < 768);
+      useEffect(() => {
+        const h = () => setM(window.innerWidth < 768);
+        window.addEventListener("resize", h);
+        return () => window.removeEventListener("resize", h);
+      }, []);
+      return m;
+    }
+
+    // UI Components
+    const LogoHoriz = ({ height = 28 }) => <img src={LOGO_HORIZ} alt="FWC" style={{ height, objectFit: "contain", display: "block" }} />;
+    const LogoCircle = ({ size = 120 }) => <img src={LOGO_CIRCLE} alt="FWC" style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", display: "block" }} />;
+    const AcadBadge = ({ academy, small = false }) => {
+      const c = acadColor(academy);
+      return <span style={{ background: c + "22", color: c, fontSize: small ? 9 : 10, fontWeight: 800, padding: small ? "2px 6px" : "2px 8px", borderRadius: 5, whiteSpace: "nowrap", letterSpacing: .3 }}>{academy}</span>;
+    };
+    const Badge = ({ status }) => {
+      const m = { paid: ["#052E16", "#22C55E", "Paid"], partial: ["#3B1B02", "#FCD34D", "Partial"], outstanding: ["#3B0A0A", "#F87171", "Outstanding"], active: ["#052E16", "#22C55E", "Active"], inactive: ["#1C1917", "#6B7280", "Inactive"] }[status] || ["#1E293B", "#94A3B8", status];
+      return <span style={{ background: m[0], color: m[1], padding: "3px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>{m[2]}</span>;
+    };
+    const Av = ({ init, size = 38, hue = BRAND.blue }) => <div style={{ width: size, height: size, borderRadius: "50%", background: hue + "25", color: hue, border: `2px solid ${hue}55`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * .34, fontWeight: 800, flexShrink: 0 }}>{init}</div>;
+    const Card = ({ children, style = {}, onClick }) => <div onClick={onClick} style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: 16, cursor: onClick ? "pointer" : "default", ...style }}>{children}</div>;
+    const StatCard = ({ icon, label, value, color = BRAND.blue }) => <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, padding: "14px 16px", borderLeft: `4px solid ${color}` }}><div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}><div><div style={{ color: T.muted, fontSize: 10, fontWeight: 700, marginBottom: 3 }}>{label}</div><div style={{ color: T.text, fontSize: 20, fontWeight: 800 }}>{value}</div></div><div style={{ width: 40, height: 40, borderRadius: 10, background: color + "22", color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>{icon}</div></div></div>;
+    const FInput = ({ label, ...p }) => <div style={{ marginBottom: 14 }}>{label && <label style={{ display: "block", color: T.muted, fontSize: 12, fontWeight: 600, marginBottom: 5 }}>{label}</label>}<input {...p} style={{ width: "100%", background: T.surface, border: `1px solid ${T.border}`, borderRadius: 10, padding: "12px 14px", color: T.text, fontSize: 14, outline: "none", fontFamily: "Outfit,sans-serif", ...p.style }} /></div>;
+    const Btn = ({ children, variant = "primary", style = {}, ...p }) => {
+      const v = { primary: { background: BRAND.blue, color: "#fff", border: "none" }, secondary: { background: "transparent", color: BRAND.blue, border: `1px solid ${BRAND.blue}` }, ghost: { background: T.surface, color: T.text, border: `1px solid ${T.border}` }, danger: { background: T.danger, color: "#fff", border: "none" } }[variant];
+      return <button {...p} style={{ ...v, padding: "10px 18px", borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "Outfit,sans-serif", ...style }}>{children}</button>;
+    };
+
+    function LoginPage({ onLogin }) {
+      const isMobile = useIsMobile();
+      const [tab, setTab] = useState("student");
+      const [user, setUser] = useState("");
+      const [pass, setPass] = useState("");
+      const [err, setErr] = useState("");
+      const go = () => {
+        setErr("");
+        const u = USERS[user];
+        if (!u) { setErr("Account not found."); return; }
+        if (u.password !== pass) { setErr("Incorrect password."); return; }
+        if (tab === "student" && u.type !== "student") { setErr("Use Staff login for admin accounts."); return; }
+        if (tab === "staff" && u.type !== "admin") { setErr("Use Student login for student accounts."); return; }
+        onLogin(u);
+      };
+      const demoS = [{ id: "STU001" }, { id: "STU002" }, { id: "STU003" }];
+      const demoA = [{ id: "admin@fwc.com", l: "Super Admin" }, { id: "finance@fwc.com", l: "Finance" }];
+      return (
+        <div style={{ minHeight: "100vh", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div style={{ width: "100%", maxWidth: 420 }}>
+            <div style={{ textAlign: "center", marginBottom: 28 }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}><LogoCircle size={isMobile ? 110 : 130} /></div>
+              <div style={{ fontSize: isMobile ? 22 : 26, fontWeight: 900, color: T.text }}>Future Connect</div>
+              <div style={{ fontSize: 13, color: T.muted, marginTop: 4 }}>Future Work Consultancy Portal</div>
+            </div>
+            <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 20, padding: 24 }}>
+              <div style={{ display: "flex", background: T.surface, borderRadius: 11, padding: 4, marginBottom: 20 }}>
+                {["student", "staff"].map(t => <button key={t} onClick={() => { setTab(t); setErr(""); setUser(""); setPass(""); }} style={{ flex: 1, padding: "10px", borderRadius: 8, border: "none", cursor: "pointer", background: tab === t ? BRAND.blue : "transparent", color: tab === t ? "#fff" : T.muted, fontFamily: "Outfit,sans-serif", fontSize: 14, fontWeight: 700 }}>{t === "student" ? "🎒 Student" : "👔 Staff"}</button>)}
+              </div>
+              <FInput label={tab === "student" ? "Student ID" : "Email"} placeholder={tab === "student" ? "e.g. STU001" : "e.g. finance@fwc.com"} value={user} onChange={e => setUser(e.target.value)} onKeyDown={e => e.key === "Enter" && go()} />
+              <FInput label="Password" type="password" placeholder="Enter your password" value={pass} onChange={e => setPass(e.target.value)} onKeyDown={e => e.key === "Enter" && go()} />
+              {err && <div style={{ color: T.danger, fontSize: 13, marginBottom: 12, padding: "10px 12px", background: T.danger + "18", borderRadius: 8 }}>{err}</div>}
+              <Btn onClick={go} style={{ width: "100%", padding: "14px", fontSize: 15, marginBottom: 16 }}>Sign In →</Btn>
+              <div style={{ padding: 12, background: T.surface, borderRadius: 10 }}>
+                <div style={{ color: T.muted, fontSize: 10, fontWeight: 800, marginBottom: 8 }}>DEMO - tap to fill</div>
+                {(tab === "student" ? demoS : demoA).map(d => <button key={d.id} onClick={() => { setUser(d.id); setPass(tab === "student" ? "student123" : "admin123"); }} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", cursor: "pointer", color: BRAND.blue, fontSize: 12, padding: "4px 0", fontFamily: "Outfit,sans-serif" }}><b>{d.id}</b></button>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function StudentPortal({ sid, onLogout, students, courses, payments }) {
+      const isMobile = useIsMobile();
+      const [page, setPage] = useState("dashboard");
+      const student = students.find(s => s.id === sid);
+      if (!student) return <div style={{ minHeight: "100vh", background: T.bg, display: "flex", alignItems: "center", justifyContent: "center" }}><Btn onClick={onLogout}>Return to Login</Btn></div>;
+      const enrolledIds = student?.courses || [];
+      const myCourses = courses.filter(c => enrolledIds.includes(c.id));
+      const myPay = payments.filter(p => p.studentId === sid);
+      const totPaid = myPay.reduce((s, p) => s + p.paid, 0);
+      const totBal = myPay.reduce((s, p) => s + p.balance, 0);
+
+      const Dashboard = () => (
+        <div>
+          <div style={{ padding: "14px 16px", background: `linear-gradient(135deg,${BRAND.navy}CC,${BRAND.blue}35)`, borderRadius: 14, marginBottom: 16 }}>
+            <div style={{ fontSize: 17, fontWeight: 800, color: "#fff" }}>Welcome back, {student?.name?.split(" ")[0]}! 👋</div>
+            <div style={{ color: "#A8C8E8", fontSize: 12, marginTop: 2 }}>{sid} · {myCourses.length} course(s)</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+            <StatCard icon="📚" label="MY COURSES" value={myCourses.length} color={BRAND.blue} />
+            <StatCard icon="✅" label="PAID" value={fmt(totPaid)} color={T.success} />
+            <StatCard icon="⚠️" label="BALANCE" value={fmt(totBal)} color={totBal > 0 ? T.danger : T.success} />
+            <StatCard icon="📅" label="COURSES" value={courses.length} color={T.purple} />
+          </div>
+          <Card style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 14, fontWeight: 800, color: T.text, marginBottom: 12 }}>📚 Enrolled Courses</div>
+            {myCourses.length === 0 ? <div style={{ color: T.muted, fontSize: 13 }}>No courses enrolled.</div> : myCourses.map(c => (
+              <div key={c.id} style={{ marginBottom: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <div><AcadBadge academy={c.academy} small /><span style={{ fontSize: 12, fontWeight: 600, color: T.text, marginLeft: 6 }}>{c.name}</span></div>
+                  <div style={{ fontSize: 12, color: acadColor(c.academy), fontWeight: 700 }}>{c.progress}%</div>
+                </div>
+                <div style={{ height: 7, background: T.surface, borderRadius: 4 }}><div style={{ width: `${c.progress}%`, height: "100%", background: `linear-gradient(90deg,${BRAND.navy},${acadColor(c.academy)})`, borderRadius: 4 }} /></div>
+              </div>
+            ))}
+          </Card>
+        </div>
+      );
+
+      const MyCourses = () => (
+        <div>
+          {ACADEMIES.map(academy => {
+            const acs = myCourses.filter(c => c.academy === academy);
+            if (acs.length === 0) return null;
+            return <div key={academy} style={{ marginBottom: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+                <div style={{ width: 4, height: 20, background: acadColor(academy), borderRadius: 2 }} />
+                <div style={{ fontSize: 14, fontWeight: 800, color: T.text }}>{academy} Academy</div>
+              </div>
+              {acs.map(c => {
+                const pay = myPay.find(p => p.courseId === c.id);
+                return <Card key={c.id} style={{ marginBottom: 10 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+                    <div style={{ flex: 1 }}><AcadBadge academy={c.academy} /><div style={{ fontSize: 15, fontWeight: 800, color: T.text, marginTop: 5 }}>{c.name}</div><div style={{ fontSize: 12, color: T.muted }}>{c.instructor} · {c.duration}</div></div>
+                    <Badge status={pay?.status || "outstanding"} />
+                  </div>
+                  <div style={{ fontSize: 12, color: T.muted, marginBottom: 10 }}>{c.desc}</div>
+                </Card>;
+              })}
+            </div>;
+          })}
+        </div>
+      );
+
+      const MyPayments = () => (
+        <div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+            <StatCard icon="✅" label="PAID" value={fmt(totPaid)} color={T.success} />
+            <StatCard icon="⏳" label="BALANCE" value={fmt(totBal)} color={totBal > 0 ? T.danger : T.success} />
+          </div>
+          {myPay.map(p => {
+            const c = courses.find(x => x.id === p.courseId);
+            return <Card key={p.id} style={{ marginBottom: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}><div style={{ fontSize: 12, fontWeight: 800, color: BRAND.blue }}>{p.id}</div><Badge status={p.status} /></div>
+              {c && <AcadBadge academy={c.academy} />}
+              <div style={{ fontSize: 13, fontWeight: 700, color: T.text, marginTop: 4 }}>{c?.name}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginTop: 8 }}>
+                {[["Fee", fmt(p.amount), T.text], ["Paid", fmt(p.paid), T.success], ["Balance", fmt(p.balance), p.balance > 0 ? T.danger : T.success]].map(([l, v, clr]) => (
+                  <div key={l} style={{ background: T.surface, borderRadius: 8, padding: "8px 6px", textAlign: "center" }}><div style={{ fontSize: 10, color: T.muted }}>{l}</div><div style={{ fontSize: 11, fontWeight: 700, color: clr }}>{v}</div></div>
+                ))}
+              </div>
+            </Card>;
+          })}
+        </div>
+      );
+
+      const pages = { dashboard: <Dashboard />, courses: <MyCourses />, payments: <MyPayments /> };
+      const nav = [{ id: "dashboard", icon: "🏠", label: "Home" }, { id: "courses", icon: "📚", label: "Courses" }, { id: "payments", icon: "💳", label: "Payments" }];
+
+      if (isMobile) return <div style={{ background: T.bg, minHeight: "100vh", display: "flex", flexDirection: "column" }}><div style={{ padding: "12px 28px", background: T.sidebar, borderBottom: `1px solid ${T.border}` }}><LogoHoriz height={26} /></div><div style={{ flex: 1, overflowY: "auto", padding: "16px 14px", paddingBottom: 80 }}>{pages[page]}</div><div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: T.sidebar, borderTop: `1px solid ${T.border}`, display: "flex", zIndex: 50 }}>{nav.map(it => <button key={it.id} onClick={() => setPage(it.id)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 4px 8px", border: "none", cursor: "pointer", background: "transparent", color: page === it.id ? BRAND.blue : T.muted, fontFamily: "Outfit,sans-serif" }}><span style={{ fontSize: 20 }}>{it.icon}</span><span style={{ fontSize: 9, marginTop: 3 }}>{it.label}</span></button>)}<button onClick={onLogout} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 4px 8px", border: "none", cursor: "pointer", background: "transparent", color: T.muted, fontFamily: "Outfit,sans-serif" }}><span style={{ fontSize: 20 }}>🚪</span><span style={{ fontSize: 9 }}>Logout</span></button></div></div>;
+      return <div style={{ display: "flex" }}><div style={{ width: 240, background: T.sidebar, borderRight: `1px solid ${T.border}`, height: "100vh", padding: 16 }}><LogoHoriz height={30} style={{ marginBottom: 24 }} />{nav.map(it => <button key={it.id} onClick={() => setPage(it.id)} style={{ width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, marginBottom: 3, border: "none", cursor: "pointer", background: page === it.id ? BRAND.blue + "28" : "transparent", color: page === it.id ? BRAND.blue : T.muted, fontFamily: "Outfit,sans-serif", fontSize: 14 }}><span style={{ fontSize: 15 }}>{it.icon}</span>{it.label}</button>)}<button onClick={onLogout} style={{ width: "100%", padding: 10, borderRadius: 10, marginTop: 12, border: `1px solid ${T.border}`, background: "transparent", color: T.muted, cursor: "pointer", fontFamily: "Outfit,sans-serif" }}>🚪 Sign Out</button></div><div style={{ marginLeft: 240, flex: 1, background: T.bg, minHeight: "100vh", padding: "24px 28px" }}><div style={{ fontSize: 22, fontWeight: 900, color: T.text, marginBottom: 20 }}>{["Dashboard", "My Courses", "Payments"][["dashboard", "courses", "payments"].indexOf(page)] || "Dashboard"}</div>{pages[page]}</div></div>;
+    }
+
+    function AdminPortal({ user, onLogout, students, courses, payments }) {
+      const isMobile = useIsMobile();
+      const [page, setPage] = useState("dashboard");
+      const totRev = payments.reduce((s, p) => s + p.paid, 0);
+      const totOut = payments.reduce((s, p) => s + p.balance, 0);
+      const actStu = students.filter(s => s.status === "active").length;
+
+      const Dashboard = () => (
+        <div>
+          <div style={{ padding: "14px 16px", background: `linear-gradient(135deg,${BRAND.navy}CC,${BRAND.blue}35)`, borderRadius: 14, marginBottom: 16 }}>
+            <div style={{ fontSize: 17, fontWeight: 800, color: "#fff" }}>Good day, {user.name.split(" ")[0]}! 👋</div>
+            <div style={{ color: "#A8C8E8", fontSize: 12, marginTop: 2 }}>{user.role}</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+            <StatCard icon="👥" label="STUDENTS" value={students.length} color={BRAND.blue} />
+            <StatCard icon="📚" label="COURSES" value={courses.length} color={T.purple} />
+            <StatCard icon="💰" label="COLLECTED" value={fmt(totRev)} color={T.success} />
+            <StatCard icon="⚠️" label="OUTSTANDING" value={fmt(totOut)} color={T.danger} />
+          </div>
+          <Card style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 12, color: T.text }}>📊 Revenue Summary</div>
+            <div style={{ padding: "12px 0" }}>
+              {REV.map(r => <div key={r.month} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: `1px solid ${T.border}22` }}><span style={{ color: T.muted }}>{r.month}</span><span style={{ color: T.success, fontWeight: 700 }}>{fmt(r.r)}</span></div>)}
+            </div>
+          </Card>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 10 }}>
+            {ACADEMIES.map(a => {
+              const ac = courses.filter(c => c.academy === a);
+              const col = acadColor(a);
+              return <Card key={a}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}><div style={{ width: 40, height: 40, borderRadius: 10, background: col + "20", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>{a === "Hospitality" ? "🍽️" : a === "Beauty & Wellness" ? "💅" : "💼"}</div><div><div style={{ fontSize: 13, fontWeight: 800, color: T.text }}>{a} Academy</div><div style={{ fontSize: 11, color: T.muted }}>{ac.length} courses</div></div></div>
+                  <div style={{ textAlign: "right" }}><div style={{ fontSize: 12, color: col, fontWeight: 700 }}>R{Math.min(...ac.map(c => c.fee)).toLocaleString()} – R{Math.max(...ac.map(c => c.fee)).toLocaleString()}</div><div style={{ fontSize: 10, color: T.muted }}>fee range</div></div>
+                </div>
+              </Card>;
+            })}
+          </div>
+        </div>
+      );
+
+      const Students = () => (
+        <div>
+          <div style={{ fontSize: 13, color: T.muted, marginBottom: 14 }}>{students.length} students · {actStu} active</div>
+          {students.map(s => {
+            const sCourses = courses.filter(c => s.courses.includes(c.id));
+            return <Card key={s.id} style={{ marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                <Av init={s.initials} size={38} />
+                <div style={{ flex: 1 }}><div style={{ fontSize: 14, fontWeight: 800, color: T.text }}>{s.name}</div><div style={{ fontSize: 11, color: T.muted }}>{s.id} · {s.email}</div></div>
+                <Badge status={s.status} />
+              </div>
+              {sCourses.length > 0 && <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>{sCourses.map(c => <span key={c.id} style={{ background: acadColor(c.academy) + "20", color: acadColor(c.academy), fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 5 }}>{c.name}</span>)}</div>}
+            </Card>;
+          })}
+        </div>
+      );
+
+      const Courses = () => (
+        <div>
+          <div style={{ fontSize: 13, color: T.muted, marginBottom: 14 }}>{courses.length} courses across 3 academies</div>
+          {ACADEMIES.map(academy => {
+            const acs = courses.filter(c => c.academy === academy);
+            const col = acadColor(academy);
+            return <div key={academy} style={{ marginBottom: 12, border: `1px solid ${T.border}`, borderRadius: 14, overflow: "hidden" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", background: col + "15", cursor: "pointer" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 8, background: col + "22", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>{academy === "Hospitality" ? "🍽️" : academy === "Beauty & Wellness" ? "💅" : "💼"}</div>
+                  <div><div style={{ fontSize: 14, fontWeight: 800, color: T.text }}>{academy} Academy</div><div style={{ fontSize: 11, color: T.muted }}>{acs.length} courses</div></div>
+                </div>
+              </div>
+              <div style={{ padding: "0 12px 12px" }}>
+                {acs.map(c => <div key={c.id} style={{ background: T.surface, borderRadius: 10, padding: "12px 14px", marginTop: 8, border: `1px solid ${T.border}` }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
+                    <div style={{ flex: 1 }}><div style={{ fontSize: 13, fontWeight: 800, color: T.text }}>{c.name}</div><div style={{ fontSize: 11, color: T.muted }}>{c.instructor} · {c.duration}</div></div>
+                    <div style={{ textAlign: "right" }}><div style={{ fontSize: 13, fontWeight: 800, color: col }}>{fmt(c.fee)}</div><div style={{ fontSize: 10, color: T.muted }}>{c.enrolled}/{c.capacity} enrolled</div></div>
+                  </div>
+                  <div style={{ height: 4, background: T.card, borderRadius: 2 }}><div style={{ width: `${(c.capacity > 0 ? (c.enrolled / c.capacity) * 100 : 0)}%`, height: "100%", background: col, borderRadius: 2 }} /></div>
+                </div>)}
+              </div>
+            </div>;
+          })}
+        </div>
+      );
+
+      const Payments = () => (
+        <div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+            <StatCard icon="✅" label="COLLECTED" value={fmt(totRev)} color={T.success} />
+            <StatCard icon="🔴" label="OUTSTANDING" value={fmt(totOut)} color={T.danger} />
+          </div>
+          {payments.map(p => {
+            const s = students.find(x => x.id === p.studentId);
+            const c = courses.find(x => x.id === p.courseId);
+            return <Card key={p.id} style={{ marginBottom: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}><div style={{ fontSize: 12, fontWeight: 800, color: BRAND.blue }}>{p.id}</div><Badge status={p.status} /></div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: T.text }}>{s?.name}</div>
+              {c && <AcadBadge academy={c.academy} />}
+              <div style={{ fontSize: 12, color: T.muted, marginBottom: 10, marginTop: 2 }}>{c?.name}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+                {[["Total", fmt(p.amount), T.text], ["Paid", fmt(p.paid), T.success], ["Balance", fmt(p.balance), p.balance > 0 ? T.danger : T.success]].map(([l, v, clr]) => (
+                  <div key={l} style={{ background: T.surface, borderRadius: 7, padding: "7px", textAlign: "center" }}><div style={{ fontSize: 9, color: T.muted }}>{l}</div><div style={{ fontSize: 11, fontWeight: 700, color: clr }}>{v}</div></div>
+                ))}
+              </div>
+            </Card>;
+          })}
+        </div>
+      );
+
+      const pages = { dashboard: <Dashboard />, students: <Students />, courses: <Courses />, payments: <Payments /> };
+      const nav = [{ id: "dashboard", icon: "🏠", label: "Home" }, { id: "students", icon: "👥", label: "Students" }, { id: "courses", icon: "📚", label: "Courses" }, { id: "payments", icon: "💳", label: "Payments" }];
+
+      if (isMobile) return <div style={{ background: T.bg, minHeight: "100vh", display: "flex", flexDirection: "column" }}><div style={{ padding: "12px 28px", background: T.sidebar, borderBottom: `1px solid ${T.border}` }}><LogoHoriz height={26} /></div><div style={{ flex: 1, overflowY: "auto", padding: "16px 14px", paddingBottom: 80 }}>{pages[page]}</div><div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: T.sidebar, borderTop: `1px solid ${T.border}`, display: "flex", zIndex: 50 }}>{nav.map(it => <button key={it.id} onClick={() => setPage(it.id)} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 4px 8px", border: "none", cursor: "pointer", background: "transparent", color: page === it.id ? BRAND.blue : T.muted, fontFamily: "Outfit,sans-serif" }}><span style={{ fontSize: 20 }}>{it.icon}</span><span style={{ fontSize: 9 }}>  {it.label}</span></button>)}<button onClick={onLogout} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 4px 8px", border: "none", cursor: "pointer", background: "transparent", color: T.muted, fontFamily: "Outfit,sans-serif" }}><span style={{ fontSize: 20 }}>🚪</span><span style={{ fontSize: 9 }}>Logout</span></button></div></div>;
+      return <div style={{ display: "flex" }}><div style={{ width: 240, background: T.sidebar, borderRight: `1px solid ${T.border}`, height: "100vh", padding: 16 }}><LogoHoriz height={30} style={{ marginBottom: 24 }} />{nav.map(it => <button key={it.id} onClick={() => setPage(it.id)} style={{ width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 10, marginBottom: 3, border: "none", cursor: "pointer", background: page === it.id ? BRAND.blue + "28" : "transparent", color: page === it.id ? BRAND.blue : T.muted, fontFamily: "Outfit,sans-serif", fontSize: 14 }}><span style={{ fontSize: 15 }}>{it.icon}</span>{it.label}</button>)}<button onClick={onLogout} style={{ width: "100%", padding: 10, borderRadius: 10, marginTop: 12, border: `1px solid ${T.border}`, background: "transparent", color: T.muted, cursor: "pointer", fontFamily: "Outfit,sans-serif" }}>🚪 Sign Out</button></div><div style={{ marginLeft: 240, flex: 1, background: T.bg, minHeight: "100vh", padding: "24px 28px" }}><div style={{ fontSize: 22, fontWeight: 900, color: T.text, marginBottom: 20 }}>{["Dashboard", "Students", "Courses", "Payments"][["dashboard", "students", "courses", "payments"].indexOf(page)] || "Dashboard"}</div>{pages[page]}</div></div>;
+    }
+
+    export default function App() {
+      const [screen, setScreen] = useState("login");
+      const [user, setUser] = useState(null);
+      const [students, setStudents] = useState(INITIAL_STUDENTS);
+      const [courses] = useState(INITIAL_COURSES);
+      const [payments] = useState(INITIAL_PAYMENTS);
+
+      const doLogin = u => {
+        if (u.type === "student") {
+          const stu = INITIAL_STUDENTS.find(s => s.id === u.studentId);
+          setUser({ ...u, ...stu });
+          setScreen("student");
+        } else {
+          setUser(u);
+          setScreen("admin");
+        }
+      };
+      const doLogout = () => { setUser(null); setScreen("login"); };
+
+      if (screen === "login") return <LoginPage onLogin={doLogin} />;
+      if (screen === "student") return <StudentPortal sid={user.studentId} onLogout={doLogout} students={students} courses={courses} payments={payments} />;
+      if (screen === "admin") return <AdminPortal user={user} onLogout={doLogout} students={students} courses={courses} payments={payments} />;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
