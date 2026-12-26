@@ -122,6 +122,23 @@ create policy "provider_profiles_delete_own"
   using (auth.uid() = id);
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- Table grants
+--
+-- Row Level Security policies above decide which *rows* a role can see or
+-- change, but Postgres still requires a table-level grant before RLS is even
+-- consulted. Some projects' `public` schema already grants this by default;
+-- run it anyway (it's idempotent) if you hit "permission denied for table...".
+-- ─────────────────────────────────────────────────────────────────────────
+
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.profiles to anon;
+
+grant select, insert, update, delete on public.provider_profiles to authenticated;
+grant select on public.provider_profiles to anon;
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- Storage: profile photos
 -- ─────────────────────────────────────────────────────────────────────────
 
